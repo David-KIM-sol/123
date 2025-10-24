@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>행축 컨퍼런스 익명 설문</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7f9fc; }
+        .rating-input:checked + .rating-label { background-color: #3b82f6; color: white; border-color: #3b82f6; box-shadow: 0 4px 6px -1px rgba(rgba(59, 130, 246, 0.5)); }
+        .rating-label { transition: all 0.2s; cursor: pointer; }
+        .survey-card { max-width: 90%; width: 100%; }
+        .question-group { padding: 1.25rem; }
+    </style>
+</head>
+<body>
+
+<div id="app" class="min-h-screen flex items-center justify-center p-4">
+    <!-- 초기 로딩 화면 (JS에서 즉시 숨김) -->
+    <div id="loading-container" class="hidden text-center p-8 bg-white rounded-xl shadow-2xl transition-all duration-300 w-full max-w-xl">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+        <p class="text-lg text-gray-600">데이터를 불러오는 중입니다...</p>
+    </div>
+
+    <!-- 1. 참석 여부 확인 화면 -->
+    <div id="attendance-check-container" class="bg-white rounded-xl shadow-2xl p-6 sm:p-10 survey-card text-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-blue-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <h1 class="text-2xl font-extrabold text-gray-800 mb-6">이번 컨퍼런스에 참석하셨나요?</h1>
+        <div class="flex space-x-4">
+            <button id="btn-attended" class="flex-1 bg-blue-500 text-white font-bold py-3 rounded-xl hover:bg-blue-600 transition duration-300 shadow-md transform hover:scale-[1.02]">
+                예, 참석했습니다
+            </button>
+            <button id="btn-not-attended" class="flex-1 bg-gray-300 text-gray-800 font-bold py-3 rounded-xl hover:bg-gray-400 transition duration-300 shadow-md">
+                아니오
+            </button>
+        </div>
+    </div>
+
+    <!-- 1-1. 미참석 종료 화면 -->
+    <div id="exit-container" class="hidden bg-white rounded-xl shadow-2xl p-6 sm:p-10 survey-card text-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-red-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h1 class="text-2xl font-bold text-gray-800 mb-3">설문 참여가 종료되었습니다.</h1>
+        <p class="text-gray-600 mb-6">컨퍼런스에 참석하신 분들께만 설문이 제공됩니다.</p>
+    </div>
+
+    <!-- 2. 설문조사 Form 화면 -->
+    <div id="survey-container" class="hidden bg-white rounded-xl shadow-2xl p-6 sm:p-10 survey-card max-w-3xl">
+        <h1 class="text-3xl font-extrabold text-gray-800 mb-2 border-b-4 border-blue-500 pb-2">행축 아카데미 만족도 설문</h1>
+        <p class="text-sm text-gray-500 mb-8">본 설문은 익명으로 진행됩니다. 소중한 피드백에 감사드립니다.</p>
+        
+        <form id="survey-form">
+            <div id="rating-questions">
+                <!-- Q1, Q2, Q3, Q4, Q6, Q8, Q9 Rating Questions will be inserted here by JS -->
+            </div>
+
+            <!-- Q5: 유익/흥미로운 세션 (주관식) -->
+            <div class="mb-8 question-group bg-blue-50 rounded-lg shadow-inner">
+                <label class="block text-lg font-semibold text-gray-700 mb-2" for="q5">5. 유익하거나 흥미로웠던 세션(강의)은 무엇이었으며, 그 이유는 무엇인가요?</label>
+                <textarea id="q5" name="q5" rows="2" class="w-full mt-1 p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="세션명과 간략한 이유를 작성해 주세요." required></textarea>
+            </div>
+
+            <!-- Q7: 알게 된 주요 경로 (체크박스) -->
+            <div class="mb-8 question-group bg-gray-50 rounded-lg">
+                <label class="block text-lg font-semibold text-gray-700 mb-3">7. 본 컨퍼런스를 알게 된 주요 경로는 무엇입니까? (복수 선택 가능)</label>
+                <div class="space-y-2">
+                    <label class="flex items-center p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 transition-colors">
+                        <input type="checkbox" name="q7_source" value="공식 웹사이트/SNS" class="h-5 w-5 text-blue-600 rounded focus:ring-blue-500">
+                        <span class="ml-3 text-gray-700">공식 웹사이트/SNS</span>
+                    </label>
+                    <label class="flex items-center p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 transition-colors">
+                        <input type="checkbox" name="q7_source" value="동료/지인 추천" class="h-5 w-5 text-blue-600 rounded focus:ring-blue-500">
+                        <span class="ml-3 text-gray-700">동료/지인 추천</span>
+                    </label>
+                    <label class="flex items-center p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 transition-colors">
+                        <input type="checkbox" name="q7_source" value="관련 커뮤니티/카페/포털사이트" class="h-5 w-5 text-blue-600 rounded focus:ring-blue-500">
+                        <span class="ml-3 text-gray-700">관련 커뮤니티/카페/포털사이트</span>
+                    </label>
+                    <label class="flex items-center p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 transition-colors">
+                        <input type="checkbox" name="q7_source" value="뉴스/언론사 기사/광고" class="h-5 w-5 text-blue-600 rounded focus:ring-blue-500">
+                        <span class="ml-3 text-gray-700">뉴스/언론사 기사/광고</span>
+                    </label>
+                    <label class="flex items-center p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 transition-colors">
+                        <input type="checkbox" name="q7_source" value="기타" class="h-5 w-5 text-blue-600 rounded focus:ring-blue-500">
+                        <span class="ml-3 text-gray-700">기타 (직접 입력)</span>
+                    </label>
+                    <input type="text" id="q7_other" name="q7_other" class="w-full mt-2 p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm" placeholder="기타 경로를 입력해 주세요. (선택 사항)">
+                </div>
+            </div>
+            
+            <!-- Q10: 개선 사항/다음 주제 (주관식) -->
+            <div class="mb-8 question-group bg-blue-50 rounded-lg shadow-inner">
+                <label class="block text-lg font-semibold text-gray-700 mb-2" for="q10">10. 다음 컨퍼런스에서 다루었으면 하는 세션이나 개선이 필요하다고 생각하는 부분이 있다면 자유롭게 의견을 말씀해 주세요.</label>
+                <textarea id="q10" name="q10" rows="3" class="w-full
